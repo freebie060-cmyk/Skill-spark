@@ -198,7 +198,7 @@ function LessonPage() {
                 </span>
                 <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold">{step.question}</h2>
                 <div className="mt-5 grid gap-3">
-                  {step.options.map((opt, i) => {
+                  {step.options.map((opt: string, i: number) => {
                     const isPicked = quizPicked === i;
                     const isCorrect = step.answer === i;
                     const showState = quizPicked !== null;

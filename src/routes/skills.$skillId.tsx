@@ -38,7 +38,7 @@ function SkillPage() {
   const { skill } = Route.useLoaderData();
   const { isLessonComplete, skillProgress } = useProgress();
   const p = skillProgress(skill.id, skill.lessons.length);
-  const nextLesson = skill.lessons.find((l) => !isLessonComplete(skill.id, l.id)) ?? skill.lessons[0];
+  const nextLesson = skill.lessons.find((l: typeof skill.lessons[number]) => !isLessonComplete(skill.id, l.id)) ?? skill.lessons[0];
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -87,7 +87,7 @@ function SkillPage() {
 
         <h2 className="mt-10 font-display text-2xl font-bold">Lessons</h2>
         <ol className="mt-4 space-y-3">
-          {skill.lessons.map((lesson, idx) => {
+          {skill.lessons.map((lesson: typeof skill.lessons[number], idx: number) => {
             const done = isLessonComplete(skill.id, lesson.id);
             return (
               <li key={lesson.id}>
