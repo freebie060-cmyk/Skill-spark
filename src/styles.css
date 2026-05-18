@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @source "../src";
+@source inline("bg-leaf bg-sun bg-sky bg-coral bg-leaf/15 bg-sun/15 bg-sky/15 bg-coral/15 bg-leaf/20 bg-sun/20 bg-sky/20 bg-coral/20 bg-leaf/30 bg-sun/30 text-leaf-foreground text-sun-foreground text-sky-foreground text-coral-foreground text-coral text-leaf hover:border-coral");
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
