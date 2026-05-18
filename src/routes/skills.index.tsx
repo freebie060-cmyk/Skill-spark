@@ -5,7 +5,7 @@ import { skills, comingSoonSkills } from "@/content/skills";
 import { useProgress } from "@/hooks/use-progress";
 import { Lock } from "lucide-react";
 
-export const Route = createFileRoute("/skills")({
+export const Route = createFileRoute("/skills/")({
   head: () => ({
     meta: [
       { title: "All skills — SkillSprout" },

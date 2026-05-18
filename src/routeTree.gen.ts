@@ -9,17 +9,12 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SkillsRouteImport } from './routes/skills'
 import { Route as ParentsRouteImport } from './routes/parents'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SkillsIndexRouteImport } from './routes/skills.index'
 import { Route as SkillsSkillIdRouteImport } from './routes/skills.$skillId'
 import { Route as LearnSkillIdLessonIdRouteImport } from './routes/learn.$skillId.$lessonId'
 
-const SkillsRoute = SkillsRouteImport.update({
-  id: '/skills',
-  path: '/skills',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ParentsRoute = ParentsRouteImport.update({
   id: '/parents',
   path: '/parents',
@@ -30,10 +25,15 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SkillsIndexRoute = SkillsIndexRouteImport.update({
+  id: '/skills/',
+  path: '/skills/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SkillsSkillIdRoute = SkillsSkillIdRouteImport.update({
-  id: '/$skillId',
-  path: '/$skillId',
-  getParentRoute: () => SkillsRoute,
+  id: '/skills/$skillId',
+  path: '/skills/$skillId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const LearnSkillIdLessonIdRoute = LearnSkillIdLessonIdRouteImport.update({
   id: '/learn/$skillId/$lessonId',
@@ -44,23 +44,23 @@ const LearnSkillIdLessonIdRoute = LearnSkillIdLessonIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/parents': typeof ParentsRoute
-  '/skills': typeof SkillsRouteWithChildren
   '/skills/$skillId': typeof SkillsSkillIdRoute
+  '/skills/': typeof SkillsIndexRoute
   '/learn/$skillId/$lessonId': typeof LearnSkillIdLessonIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/parents': typeof ParentsRoute
-  '/skills': typeof SkillsRouteWithChildren
   '/skills/$skillId': typeof SkillsSkillIdRoute
+  '/skills': typeof SkillsIndexRoute
   '/learn/$skillId/$lessonId': typeof LearnSkillIdLessonIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/parents': typeof ParentsRoute
-  '/skills': typeof SkillsRouteWithChildren
   '/skills/$skillId': typeof SkillsSkillIdRoute
+  '/skills/': typeof SkillsIndexRoute
   '/learn/$skillId/$lessonId': typeof LearnSkillIdLessonIdRoute
 }
 export interface FileRouteTypes {
@@ -68,41 +68,35 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/parents'
-    | '/skills'
     | '/skills/$skillId'
+    | '/skills/'
     | '/learn/$skillId/$lessonId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/parents'
-    | '/skills'
     | '/skills/$skillId'
+    | '/skills'
     | '/learn/$skillId/$lessonId'
   id:
     | '__root__'
     | '/'
     | '/parents'
-    | '/skills'
     | '/skills/$skillId'
+    | '/skills/'
     | '/learn/$skillId/$lessonId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ParentsRoute: typeof ParentsRoute
-  SkillsRoute: typeof SkillsRouteWithChildren
+  SkillsSkillIdRoute: typeof SkillsSkillIdRoute
+  SkillsIndexRoute: typeof SkillsIndexRoute
   LearnSkillIdLessonIdRoute: typeof LearnSkillIdLessonIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/skills': {
-      id: '/skills'
-      path: '/skills'
-      fullPath: '/skills'
-      preLoaderRoute: typeof SkillsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/parents': {
       id: '/parents'
       path: '/parents'
@@ -117,12 +111,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/skills/': {
+      id: '/skills/'
+      path: '/skills'
+      fullPath: '/skills/'
+      preLoaderRoute: typeof SkillsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/skills/$skillId': {
       id: '/skills/$skillId'
-      path: '/$skillId'
+      path: '/skills/$skillId'
       fullPath: '/skills/$skillId'
       preLoaderRoute: typeof SkillsSkillIdRouteImport
-      parentRoute: typeof SkillsRoute
+      parentRoute: typeof rootRouteImport
     }
     '/learn/$skillId/$lessonId': {
       id: '/learn/$skillId/$lessonId'
@@ -134,23 +135,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface SkillsRouteChildren {
-  SkillsSkillIdRoute: typeof SkillsSkillIdRoute
-}
-
-const SkillsRouteChildren: SkillsRouteChildren = {
-  SkillsSkillIdRoute: SkillsSkillIdRoute,
-}
-
-const SkillsRouteWithChildren =
-  SkillsRoute._addFileChildren(SkillsRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ParentsRoute: ParentsRoute,
-  SkillsRoute: SkillsRouteWithChildren,
+  SkillsSkillIdRoute: SkillsSkillIdRoute,
+  SkillsIndexRoute: SkillsIndexRoute,
   LearnSkillIdLessonIdRoute: LearnSkillIdLessonIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
